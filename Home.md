@@ -9,8 +9,13 @@ Using the Adafruit Bluefruit mobile application, a user can connect to the bluet
 
 Additionally, the Adafruit Bluefruit mobile application can be used to control the robot via tilt controls. Upon pressing the button labeled 1, the robot will switch into tilt control mode. This mode allows for much more freedom in movement and functions similarly to a steering wheel on a car. Unlike a steering wheel, this mode also allows you to utilize tilt to adjust the speed of the robot as well. Upon passing a threshold, the robot will calculate its forward or backward velocity based on the tilt of the phone forward or backwards. Then, using trigonometry, the speed of an individual wheel is scaled based on the tilt of the phone left or right allowing the car to take wider or sharper turns as needed. As mentioned before, the car will not allow you to move forward if the lidar senses an object is present. As such, this movement mode provides the operator with more precise turning and speed control allowing for smoother movement and more continuous movement.
 
+### Mapping Functionality: IMU and uLCD
+
+On a separate MBED device, we have added a function to help map the cars surroundings and track its movement. We use the IMU’s accelerometer to calculate acceleration in the x and y direction. We then use a Timer to measure how long this acceleration took place. Using kinematics formulas, we are then able to measure the change in velocity and in distance using vf = vi + a * t, and d = vi * t + .5 * a * t^2. Although the initial measurements are in g’s, we convert to meters, then feet, then set a pixel to feet ratio. To account for the changes in rotation, we use the magnetometer to measure the magnetic force and convert these values into the heading in radians. We use the initial heading and the current heading to calculate the change in rotation, and we then rotate the velocity vector and the distance vector accordingly at each iteration. Although our methodology on paper seems like it should work, the IMU is not always accurate, and every slight calculation error causes a domino effect which can cause errors in the graph. Additionally, if the IMU is tilted, the Earth’s gravity gets measured as acceleration and can cause errors in the graph.
+
+
 ### Components List:
-1. Mbed Microcontroller (LPC1768) - https://www.sparkfun.com/products/9564 
+1. Two mbed Microcontroller (LPC1768) - https://www.sparkfun.com/products/9564 
 2. Two DC motors for controlling Left and Right wheels - https://www.sparkfun.com/products/13302 
 3. H-Bridge: TB6612FNG Breakout - https://os.mbed.com/users/4180_1/notebook/relays1/ 
 4. Adafruit Bluefruit LE UART Friend - Bluetooth - https://learn.adafruit.com/introducing-the-adafruit-bluefruit-le-uart-friend 
@@ -20,7 +25,9 @@ Additionally, the Adafruit Bluefruit mobile application can be used to control t
 8. TI TPA2005D1 class D audio amp chip - https://www.sparkfun.com/products/11044 
 9. Sparkfun Black Robot Kit - https://os.mbed.com/users/4180_1/notebook/shadow-robot-kit/ 
 
-### Pin Layout
+### Pin Layouts
+
+#### *Note that the uLCD and IMU run off of mbed2 for additional serial ports*
 
 ##### Bluetooth
 
@@ -62,3 +69,29 @@ Additionally, the Adafruit Bluefruit mobile application can be used to control t
 |  SHDN |  p25  |
 |  VIN  | Vout  |
 
+##### uLCD
+
+| mbed2 | uLCD | Battery |
+| ----- | ---- | ------- |
+|  5V   |      |    +    |
+|  GND  |  GND |         |
+|  p9   |  TX  |         |
+|  p10  |  RX  |         |
+|  p11  | Reset|         |
+
+##### IMU
+
+| mbed2 | IMU |
+| ----- | --- |
+| 3.3V  | VDD |
+|  GND  | GND |
+|  p28  | SDA |
+|  p27  | SCL |
+
+### Block Diagram
+
+![image](https://user-images.githubusercontent.com/83670606/117174145-6a4e8900-ad9b-11eb-8931-d6c8902cd33b.png)
+
+
+### Final Notes
+Given the relatively short timeline of the project, we were overal very happy with the resulting finl project. Using tilt controls as an additional feature to control the DC motors of the robot felt very robust and innovative. Given more time, we would like to further hone in on this aspect of the design for improved accuracy and more lifeline driving capability. Further, we would like to explore aspects such as energy efficency inside multiple threads to maximize the runtime efficency of our robot and mimimize possible delay errors. Further, after finishing all the baseline requirements we set out to accomplish, we wanted to try to add mapping capability utiilizing the second mbed and IMU unit. If we had more time, we would work towards improving this feature of the project to become much more accurate and more reliable for actual use. That being said, we implemented a really interesting control unit that can switch between two modes to suit the user and set out to surpass our expectations for the given time restrictions.
